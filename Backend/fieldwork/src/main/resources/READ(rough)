@@ -1,0 +1,53 @@
+TASK:-
+===========
+2) Uploading
+3) Role and Permission (CanActivate)
+4) Finishing
+5) Logout
+
+
+ADDITION:-
+1) Supervisor kuona list ya wanafunzi anaowaowa-supervise
+2) Kuona list ya taasisi anazotakiwa kwenda
+3) Total number ya wanafunzi (Card)
+4) Total numer ya organization (card)
+
+
+
+
+ANGULAR GET METHOD
+------------------
+  ngOnInit(): void {
+    this.userService.getRecentActivities().subscribe(data => {
+      this.activities = data;
+    });
+  }
+
+
+  //SUPERVISOR KUONA LIST YA WANAFUNZI WAKE
+  <h3>Assigned Students</h3>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Full Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Program</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let student of assignedStudents; let i = index">
+        <td>{{ i + 1 }}</td>
+        <td>{{ student.firstName }} {{ student.middleName }} {{ student.lastName }}</td>
+        <td>{{ student.email }}</td>
+        <td>{{ student.phone }}</td>
+        <td>{{ student.program }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+
+
+
+

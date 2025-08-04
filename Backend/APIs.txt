@@ -1,0 +1,85 @@
+@Bean
+public WebMvcConfigurer corsConfigurer() {
+    return new WebMvcConfigurer() {
+        @Override
+        public void addCorsMappings(CorsRegistry registry) {
+            registry.addMapping("/**")
+                    .allowedOrigins("http://localhost:4200") // Angular URL
+                    .allowedMethods("*")
+                    .allowCredentials(true);
+        }
+    };
+}
+====================================================================================
+@PostMapping("/login")
+public ResponseEntity<LoginResponse> login(@RequestBody User user) {
+    Authentication authentication = authenticationManager.authenticate(
+            new UsernamePasswordAuthenticationToken(user.getUsername(), user.getPassword())
+    );
+    SecurityContextHolder.getContext().setAuthentication(authentication);
+    
+    LoginResponse response = new LoginResponse(
+        user.getUsername(),
+        user.getRole().name(),
+        "Login successful"
+    );
+    return ResponseEntity.ok(response);
+}
+================================================================================================
+.sessionManagement(session -> session
+    .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+)
+================================================================================================
+APPROVE
+@PostMapping("/login")
+public String login(@RequestBody User user){
+    Optional<User> found = userRepository.findByUsername(user.getUsername());
+
+    if (found.isEmpty()) {
+        throw new UsernameNotFoundException("User not found");
+    }
+
+    User fetchedUser = found.get();
+
+    if (fetchedUser.getRole() == Role.SUPERVISOR &&
+        fetchedUser.getStatus() != AccountStatus.APPROVED) {
+        return "Supervisor account not yet approved.";
+    }
+
+    Authentication authentication = authenticationManager.authenticate(
+        new UsernamePasswordAuthenticationToken(
+            user.getUsername(),
+            user.getPassword()
+        )
+    );
+    SecurityContextHolder.getContext().setAuthentication(authentication);
+    return user.getUsername() + " logged in successfully!";
+}
+==============================================================================
+GET ALL PENDING SUPERVISOR
+@GetMapping("/pendingSupervisors")
+public List<User> getPendingSupervisors() {
+    return userRepository.findAll().stream()
+        .filter(user -> user.getRole() == Role.SUPERVISOR &&
+                        user.getStatus() == AccountStatus.PENDING)
+        .collect(Collectors.toList());
+}
+===============================================================================
+UPDATING 
+@PutMapping("/approveSupervisor/{id}")
+public String approveSupervisor(@PathVariable Long id) {
+    Optional<User> userOptional = userRepository.findById(id);
+    if (userOptional.isEmpty()) {
+        return "User not found";
+    }
+
+    User user = userOptional.get();
+
+    if (user.getRole() != Role.SUPERVISOR) {
+        return "Not a supervisor account";
+    }
+
+    user.setStatus(AccountStatus.APPROVED);
+    userRepository.save(user);
+    return "Supervisor approved successfully!";
+}
